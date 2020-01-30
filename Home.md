@@ -274,9 +274,13 @@ Für die Bearbeitung der Konfigurationsdatei „mandanten.php“ sind geringe PH
 Die Veröffentlichung mittels SFTP ist nicht vorgesehen, es muss FTP benutzt werden.  Zum Editieren der FTP-Zugangsdaten des öffentlichen WWW-Servers, muss die Konfigurationsdatei  /var/www/ftpconfig/mandant.php in einem Editor aufgerufen werden. Dort befinden sich folgende Einträge: 
 
 `$FTP_HOST="www.test.de“; `
+
 `# oder  $FTP_HOST="www.test.de/ordnername“;`
+
 `# oder  $FTP_HOST=“www.test.de/ordner1/ordner2“;`
+
 `$FTP_USER","benutzer01";`
+
 `$FTP_PASS","DeinPasswort";`
 
 ### Cronjob und Script für die Internetveröffentlichung
