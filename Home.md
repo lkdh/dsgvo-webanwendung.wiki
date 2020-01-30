@@ -37,6 +37,7 @@ SSH-Login auf dem Webserver, Software herunterladen, einige Verzeichnisse anlege
 
 ### ZUGANG FÜR DIE DATENBANK EINRICHTEN
 Bitte die Datei /var/www/config_system.php mit beliebigen Editor aufrufen und die MySQL-Zugangsdaten hinterlegen:
+
 `define("MYSQL_PASSWORT","HierDeinDatenbankPasswort");`
 
 `define("MYSQL_USER","datenschutz");`
@@ -58,25 +59,26 @@ In der Konfigurationsdatei / var/www/config_system.php müssen die folgenden bei
 `define("UPLOAD_FOLDER","/var/www/uploads/");`
 
 Im Verzeichnis PDF_FOLDER legt die Webanwendung später ihre PDF-Dokumente ab, die von ihr selbst automatisch generiert werden. Das Verzeichnis UPLOAD_FOLDER hingegen hält alle von Nutzern hochgeladenen Dateien aus externer Quelle vor. Dies sind alle Logos sowie fremde PDF-Dateien.  Es spielt keine Rolle, ob die Webanwendung mit einem oder mit mehreren Mandanten betrieben wird, serverseitig werden alle Dateien in diesen beiden Storage-Verzeichnissen abgelegt.   
+
 c)
 Die Webanwendung kann unter dem gewünschten Domainnamen, der auf dem Webserver eingerichtet wurde,  bereits zu diesem Zeitpunkt im Browser aufgerufen werden:
 https://datenschutz.meinname.intern  
+
 Hinweis:
 Das Login ist zwar zu diesem Zeitpunkt jetzt noch nicht möglich, es sollte jedoch 
-bereits die Begrüßungsseite der Webanwendung angezeigt werden
-d)
-In der unter Schritt a) heruntergeladenen Software befindet sich eine Datei namens schema.sql. 
+bereits die Begrüßungsseite der Webanwendung angezeigt werden.
+
+Das SQL Schema kann hier bezogen werden: https://github.com/lkdh/dsgvo-webanwendung/blob/master/schema.sql
 Dort sind die nötigen Informationen enthalten, um die Datenbanktabellen zu erzeugen. Diese Infos sind in Form von SQL-Kommandos vorhandenen und können mithilfe einer zusätzlichen Weboberfläche (z.B. PhpMyAdmin) in die Datenbank eingespielt werden,  sofern ein solches Tool auf dem Webserver installiert ist. Ansonsten können die SQL-Kommandos auf der Command-Line mithilfe des mysql-Kommandos in die Datenbank eingelesen werden - z.B. hätte hier die Datenbank den Namen „datenschutz“:
 
 `mysql –u MYSQLBENUTZERNAME –p –D datenschutz < schema.sql`
 
 ### Webanwendung mit dem LDAP/AD verbinden
-
 Alle Benutzergruppen im Windows Active-Directory, mit denen die DSGVO-Webanwendung sprechen soll, werden in einer eigens dafür angelegten OU abgelegt. Die OU ist das Verbindungsglied zwischen der Webanwendung und dem AD. Welchen Namen diese OU im Active Directory bekommt, spielt keine Rolle. Der Name der OU muss in der Konfigurationsdatei / var/www/config_system.php im Feld AD_GROUPBASE_DN benannt werden. Als OU könnte beispielsweise die Bezeichnung sync-dsgvo benutzt werden. 
 Die OU muss nicht im Stammverzeichnis des AD liegen. Die OU kann an beliebiger Stelle im AD verortet sein. Der Pfad zur OU wird der Webanwendung in der Konfigurationsdatei /var/www/config_system.php über das Feld AD_BASEDN bekanntgemacht. 
 Da das Active Directory nicht ohne weiteres frei zugänglich ist, ist ein Windows-Nutzerkonto nötig, mithilfe dessen auf das AD zugegriffen wird. Die DSGVO-Webanwendung nutzt diesen Account, um den ständigen Abgleich/Sync mit dem Verzeichnisdienst durchzuführen. Das Windows-Nutzerkonto und das Passwort werden in der Konfigurationsdatei /var/www/ config_system.php in den beiden Feldern AD_BINDUSER und AD_BINDPASSWORD hinterlegt werden. Besondere Berechtigungen benötigt dieser Benutzer nicht, auf die OU sync-dsgvo wird findet lediglich ein lesender Zugriff statt. 
-Die Nutzergruppen, die in der OU sync-dsgvo erzeugt werden, müssen im Gruppennamen mit einer einheitlichen kurzen Bezeichnung beginnen. Diese Bezeichnung wird in der Konfigurationsdatei /var/www/ config_system.php im Feld AD_GROUP_PREFIX hinterlegt.
-Hier ein Beispiel, wie die Einrichtung des AD-Zugriffs mithilfe der Konfigurationsdatei /var/www/ config_system.php exemplarisch geschehen könnte. Die IP-Adresse 192.168.0.1 ist in diesem Beispiel der Windows-Server, der für die AD-Kommunikation angesprochen wird:
+Die Nutzergruppen, die in der OU sync-dsgvo erzeugt werden, müssen im Gruppennamen mit einer einheitlichen kurzen Bezeichnung beginnen. Diese Bezeichnung wird in der Konfigurationsdatei /var/www/config_system.php im Feld AD_GROUP_PREFIX hinterlegt.
+Hier ein Beispiel, wie die Einrichtung des AD-Zugriffs mithilfe der Konfigurationsdatei /var/www/config_system.php exemplarisch geschehen könnte. Die IP-Adresse 192.168.0.1 ist in diesem Beispiel der Windows-Server, der für die AD-Kommunikation angesprochen wird:
 
 `define("AD_HOST "192.168.0.1");`
 
@@ -96,7 +98,6 @@ Wichtig, die Verbindung testen!
 Der Loginversuch ist zu diesem Zeitpunkt möglich! Es kann noch keine Anmeldung vollzogen werden, weil noch keine Gruppen in der OU vorhanden sind. Erscheint beim ersten Loginversuch jetzt die Meldung „Sie wurden noch keiner Organisation zugewiesen!“, ist alles im grünen Bereich. Dann ist zu diesem Zeitpunkt bereits sichergestellt, dass die Webanwendung erfolgreich mit dem AD kommunizieren kann. Die Verbindung funktioniert dann also wie erwartet. Erscheint hingegen eine andere Fehlermeldung, dann müssen die Einstellungen in der Konfigurationsdatei /var/www/ config_system.php kontrolliert werden oder eine Firewall verhindert möglicherweise auf Netzwerkebene den Zugriff auf das AD. Sollte das der Fall sein,  hilft das Einschalten des unter Schritt 2c) genannten Debug-Modus. Das echte Login wird erst zu einem späteren Zeitpunkt möglich werden, sobald die AD-Gruppen eingerichtet werden. Das erfolgt in den weiteren Arbeitsschritten.
 
 ### Wichtige Info zum Gruppennamen (AD-Anbindung) 
-
 Um Benutzern ein Login für die Webanwendung einzurichten, müssen in der OU sync-dsgvo 
 AD-Gruppen angelegt werden. Der Name jeder AD-Gruppe spielt dabei eine sehr wichtige Rolle. Mithilfe der richtigen Bezeichnung für die AD-Gruppe wird der Zugriff auf die Webanwendung gesteuert. Der Name einer AD-Gruppe besteht aus folgenden Bestandteilen:
 #### GRUPPENNAME TEIL 1 
