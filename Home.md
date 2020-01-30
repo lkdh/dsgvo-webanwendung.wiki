@@ -351,22 +351,24 @@ Der Import bedeutet grundsätzlich, dass die in der Exceldatei aufgelisteten Sof
 
 ### Kann die DropDown-Anzeige der Mitarbeiterliste verändert werden?
 
-a) GRUNDSÄTZLICH SIND DAS 2 LISTEN
+1. GRUNDSÄTZLICH SIND DAS 2 LISTEN
 Soll die DropDown-Anzeige der „Mitarbeiterliste“ beleuchtet werden, müssen 2 verschiedene Listen differenziert werden! 
 Einerseits gibt es die DropDown-Liste, die ein Nutzer anklickt um überhaupt einen Ansprechpartner für eine Verarbeitungstätigkeit hinzuzufügen. Der Klick auf diese DropDown-Liste zeigt bei der erstmaligen Benutzung eine leere Liste und im laufenden Betrieb später eine ziemlich kurze Liste. Mithilfe dieser DropDown-Liste ist eine schnelle und unkomplizierte Bearbeitung der Verarbeitungstätigkeiten möglich. In dieser Liste befinden zur Auswahl eines Ansprechpartners jene Ansprechpartner, die häufig benutzt werden. Für die weitere Erläuterung wird der Begriff „kurze Liste“ benutzt. 
 In der kurzen Liste können sich gleichermaßen Freitexteinträge als auch AD-Einträge parallel befinden. Um in die „kurzen Liste“ überhaupt erst einen neuen Eintrag hineinzubekommen, existiert ein selbstsprechender Button. Wird dieser Button betätigt, kann der Nutzer in einem zweiteiligen Fenster wahlweise den Freitexteintrag als Adresse eintippen oder einen Mitarbeitereintrag aus dem AD suchen/auswählen/hinzufügen. Als Begriff für diese DropDown-Liste mit allen Mitarbeitern des AD wird für die weitere Erläuterung der Begriff „lange Liste“ benutzt.
-b) „KURZE LISTE“: DIE LISTE HAT AUCH AUSWIRKUNG AUF DIE PDF-DOKUMENTE
+2.  „KURZE LISTE“: DIE LISTE HAT AUCH AUSWIRKUNG AUF DIE PDF-DOKUMENTE
 Die Anzeige der Ansprechpartner in der „kurzen Liste“ ist standardmäßig nach folgendem Muster aufgebaut. Der Aufbau hat sich in der Praxis gut bewährt:
 {Nachname}, {Vorname}, {Straße}, {PLZ} {Ort}, Telefon: {Telefon} Email: {email} 
 Handelt es sich um einen Freitexteintrag, füllt der Nutzer selbstverständlich alle Felder aus. Handelt es sich hingegen um einen AD-Eintrag, setzt das voraus, dass das AD korrekt gepflegt wird und alle Datenfelder im AD ordnungsgemäß mit Inhalt versorgt sind. Dieser Zustand sollte in jedem Unternehmen gegeben sein. Ist das nicht der Fall, könnte möglicherweise der Wunsch bestehen, die Darstellung auf die eigenen Bedürfnisse anzupassen?
 Die Darstellung des o.a. Muster betrifft nicht nur die DropDown-Anzeige („kurze Liste“), sondern parallel auch die generierten PDF-Dokumente. In den PDF-Dokumenten werden für die diversen Verarbeitungstätigkeiten ebenfalls Ansprechpartner entsprechend des Musters angezeigt.
 Soll die o.a. Standard-Darstellung verändert werden, ist das möglich. Es sollte lediglich bedacht werden, dass sich dann die DropDown-Darstellung („kurze Liste“) und die Anzeige in den PDF-Dateien gleichzeitig verändert. Gründe für die Anpassung könnten sein, dass beispielsweise ein Feld „Anrede“ zusätzlich ergänzt werden soll oder z.B. die Felder Straße, PLZ und Ort gelöscht werden sollen, wenn solche Infos nicht im AD abgreifbar sind. 
 Der eigentliche Eingriff kann vorgenommen werden, indem auf dem Server die Datei /includes/daten.class.php bearbeitet wird.  Dort sorgt die Zeile 52 mit dem hier grün markierten Bereich für die Ausgabe der Infos  (Hinweis: „realname“ bedeutet „Nachname, Vorname“):
-$ret[] = array("label" => $realname.", ".$ad_user["strasse"]." ".$ad_user["plz"]." ".$ad_user["ort"]." Telefon: ".$ad_user["telefon“].“ Email: ".$ad_user["email"],"val" => $row["person_id"]);
+
+`$ret[] = array("label" => $realname.", ".$ad_user["strasse"]." ".$ad_user["plz"]." ".$ad_user["ort"]." Telefon: ".$ad_user["telefon“].“ Email: ".$ad_user["email"],"val" => $row["person_id"]);`
+
 Es wird empfohlen, hausinternen die Anwender der DSGVO-Webanwendung im Rahmen einer Einweisung/Schulung organisatorisch darauf hinzuweisen, dass sie nach Möglichkeit keine Freitexteinträge als Ansprechpartner hinzufügen, sondern vorzugsweise immer auf die vorhandene Mitarbeitereinträge des AD zurückgreifen. In Einzelfällen lässt sich das vielleicht nicht einrichten. Ein Einzelfall könnte z.B. vorliegen, wenn Dritte als Ansprechpartner für eine Verarbeitungstätigkeit zu verzeichnen sind, für die es aber gar kein Windows-Benutzerkonto/AD-Eintrag gibt.
 Ob eine Zuordnung von Ansprechpartnern letzten Endes über Freitexteinträge oder über die AD-Einträge geschieht, ist eine reine interne organisatorische Entscheidung. 
 
-c) „LANGE LISTE“: DIE LISTE STAMMT AUS DEM ACTIVE DIRECTORY => AD-FILTER SETZEN
+3. „LANGE LISTE“: DIE LISTE STAMMT AUS DEM ACTIVE DIRECTORY => AD-FILTER SETZEN
 Um Mitarbeitereinträge in die „kurze Liste“ zu bekommen, muss zunächst in der „langen Liste“ der gewünschte Mitarbeiter gesucht und angeklickt werden. Die Anzeige der „langen Liste“ ist standardmäßig nach folgendem Muster aufgebaut:
 {Nachname}, {Vorname}
 Die „lange Liste“ würde aber alle Windows-Nutzerkonten des AD hausweit auflisten. Das ist natürlich nicht zielführend und würde den Nutzer an einigen Stellen irritieren, weil auch Adminkonten, Testkonten, Synckonten oder anderen administrative Einträge in der DropDown-Auswahl sichtbar wären. Um die Anzeige einzuschränken,  kann der LDAP-Zugriff gefiltert werden. Nutzerkonten aus dem AD, die nicht in der Liste erscheinen sollen, könnten entweder anhand von Mustern aussortiert werden oder es könnte auch im Ausschlussverfahren gearbeitet werden, indem nur Nutzerkonten aus dem AD ausgelesen werden, die einem ganz bestimmten Muster entsprechen (BEISPIEL: Feld E-Mailadresse in den Stammdaten ist nicht leer und enthält zusätzlich das Muster „@deine-domain.de“). Wie ein AD-Zugriff sinnvollerweise gefiltert wird, kann nicht pauschal beantwortet werden. Das hängt individuell von der Datenpflege und dem Inhalt des eigenen AD ab. Als Orientierung sei angemerkt, dass versucht werden sollte, eine Auflistung in die DropDown-Auswahlliste hineinzubekommen, die weitestgehend alle natürlichen Personen beinhaltet.
@@ -375,21 +377,21 @@ In Zeile 27 beginnt dort die Schleife, die alle AD-Benutzerkonten der Reihe nach
 foreach ($entries as $e) {
  
 Der AD-Filter kommt gleich als nächstes und beginnt direkt in Zeile 29:
-if( isset($e['mail'][0]) AND isset($e['samaccountname'][0]) AND isset($e['sn'][0]) AND isset($e['givenname'][0]))
-{
-	… # hier dann die Bearbeitung der einzelnen AD-Felder
-}
+`if( isset($e['mail'][0]) AND isset($e['samaccountname'][0]) AND isset($e['sn'][0]) AND isset($e['givenname'][0]))`
+`{`
+	`… # hier dann die Bearbeitung der einzelnen AD-Felder`
+`}`
 
 Die Bearbeitung der einzelnen AD-Felder, die innerhalb vom Filters dann aufbereitet werden, sehen beispielsweise so aus:
-if(isset( $e["telephonenumber"][0]))
-  $telefon = $e["telephonenumber"][0];
-else
-  $telefon = "";
+`if(isset( $e["telephonenumber"][0]))`
+  `$telefon = $e["telephonenumber"][0];`
+`else`
+  `$telefon = "";`
 
 In Zeile 81 wird z.B. der Anzeigename erzeugt, der sich aus „Nachname, Vorname“ zusammensetzt:
-$vorname = $e["givenname"][0];
-$nachname = $e["sn"][0];
-$name = $nachname.", ".$vorname;
+`$vorname = $e["givenname"][0];`
+`$nachname = $e["sn"][0];`
+`$name = $nachname.", ".$vorname;`
 
 Weitere Informationen, Details und Beispiele können der Datei /var/www/html/cron.php entnommen werden
 Da die Verarbeitung einer sehr großen Stammdatenmenge performant stattfinden muss, speichert die Webanwendung die Basisinfos der Mitarbeiter lokal als Cache in einer Benutzertabelle. Durch den Cronjob werden diese Infos stündlich modifiziert/aktualisiert/gelöscht. Der Cache kann auch ausgeschaltet werden um Live-Abfrage gegenüber dem LDAP zu produzieren. Das ist aber nicht sinnvoll und wird in diesem Handbuch nicht näher erläutert. 
