@@ -1,5 +1,5 @@
 # Installation
-##Installation Schritt 1 – Webserver und Datenbank einrichten
+## Installation Schritt 1 – Webserver und Datenbank einrichten
 Der Domainname, unter dem die PHP-Webanwendung im Netzwerk ansprechbar ist, kann frei konfiguriert werden. In den weiteren Beispielen wird zur Veranschaulichung der Domainname https://datenschutz.meinname.intern genutzt. Die DNS-Einrichtung zwecks Bekanntmachung dieses Namens im Netzwerk ist nicht Gegenstand dieses Handbuches. Auch die Einrichtung des Webservers mit PHP und MySQL ist nicht Gegenstand dieses Handbuchs; es kann ein beliebiges System als Webserver benutzt werden. Die Kombination Linux, Apache, MySQL und PHP haben sich in der praxis bewährt.  
 Um die Funktionsfähigkeit des Servers für die nächsten Arbeitsschritte zu prüfen, kann kurzzeitig auf dem Webserver im „Document-Root“-Verzeichnis eine PHP-Datei namens „test.php“ mit folgendem Inhalt angelegt werden:
 <?php
