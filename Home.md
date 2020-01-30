@@ -326,7 +326,7 @@ Es kann eine vorhandene Exceldatei eingelesen werden, um die Softwareliste zu im
 * Die Reihenfolge der Spalten spielt keine Rolle
 * Die nachfolgende Spaltenüberschriften müssen in der Exeltabelle zu finden sein:
 
-* * SPALTENÜBERSCHRIFT: Software 
+*   SPALTENÜBERSCHRIFT: Software 
 Dies ist der Name/Bezeichnung der Anwendung bzw. des Softwareproduktes
 
   * SPALTENÜBERSCHRIFT: DSGVO
@@ -349,7 +349,7 @@ Dies ist der Name des Softwareherstellers
 Dies ist eine kurze textliche Beschreibung für die Softwareanwendung
 Der Import bedeutet grundsätzlich, dass die in der Exceldatei aufgelisteten Softwareprodukte in die DSGVO-Webanwendung eingelesen werden. In der Webanwendung müsste der Administrator mithilfe des Menüpunktes „EDV-Anwendung“ (Softwarekataster) dann im Nachhinein jedes Softwareprodukt den entsprechenden Abteilungen einzeln zuweisen. Erst dadurch sehen die Benutzer dann die Einträge in ihrer DropDown-Liste zur weiteren Auswahl. Diese Zuweisung kann aber beim Import bereits automatisiert werden, indem die Spalte „Fachdienst“ in der Exceldatei befüllt wird. Ist in der Exceldatei für jedes Softwareprodukt im übertragenen Sinne der Name der AD-Gruppe vermerkt (vgl. Spalte „Fachdienst“), erspart das einiges an administrativer Arbeit in der DSGVO-Webanwendung, weil sich das dort dann erübrigt. Beim Import gilt das gleiche Prinzip für die TOM’s. In den beiden Excelspalten „Fachdienst“ und „TOM“  ist jeweils die Mehrfachnennung möglich, indem Einträge durch Komma getrennt werden.
 
-Kann die DropDown-Anzeige der Mitarbeiterliste verändert werden?
+### Kann die DropDown-Anzeige der Mitarbeiterliste verändert werden?
 
 a) GRUNDSÄTZLICH SIND DAS 2 LISTEN
 Soll die DropDown-Anzeige der „Mitarbeiterliste“ beleuchtet werden, müssen 2 verschiedene Listen differenziert werden! 
