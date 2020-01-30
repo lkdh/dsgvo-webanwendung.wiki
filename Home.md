@@ -374,21 +374,25 @@ Um Mitarbeitereinträge in die „kurze Liste“ zu bekommen, muss zunächst in 
 Die „lange Liste“ würde aber alle Windows-Nutzerkonten des AD hausweit auflisten. Das ist natürlich nicht zielführend und würde den Nutzer an einigen Stellen irritieren, weil auch Adminkonten, Testkonten, Synckonten oder anderen administrative Einträge in der DropDown-Auswahl sichtbar wären. Um die Anzeige einzuschränken,  kann der LDAP-Zugriff gefiltert werden. Nutzerkonten aus dem AD, die nicht in der Liste erscheinen sollen, könnten entweder anhand von Mustern aussortiert werden oder es könnte auch im Ausschlussverfahren gearbeitet werden, indem nur Nutzerkonten aus dem AD ausgelesen werden, die einem ganz bestimmten Muster entsprechen (BEISPIEL: Feld E-Mailadresse in den Stammdaten ist nicht leer und enthält zusätzlich das Muster „@deine-domain.de“). Wie ein AD-Zugriff sinnvollerweise gefiltert wird, kann nicht pauschal beantwortet werden. Das hängt individuell von der Datenpflege und dem Inhalt des eigenen AD ab. Als Orientierung sei angemerkt, dass versucht werden sollte, eine Auflistung in die DropDown-Auswahlliste hineinzubekommen, die weitestgehend alle natürlichen Personen beinhaltet.
 Der AD-Zugriff bzw. der AD-Filter kann in der Datei /var/www/html/cron.php bearbeitet werden. 
 In Zeile 27 beginnt dort die Schleife, die alle AD-Benutzerkonten der Reihe nach durchläuft
-foreach ($entries as $e) {
+
+`foreach ($entries as $e) {`
  
 Der AD-Filter kommt gleich als nächstes und beginnt direkt in Zeile 29:
+
 `if( isset($e['mail'][0]) AND isset($e['samaccountname'][0]) AND isset($e['sn'][0]) AND isset($e['givenname'][0]))`
 `{`
 	`… # hier dann die Bearbeitung der einzelnen AD-Felder`
 `}`
 
 Die Bearbeitung der einzelnen AD-Felder, die innerhalb vom Filters dann aufbereitet werden, sehen beispielsweise so aus:
+
 `if(isset( $e["telephonenumber"][0]))`
   `$telefon = $e["telephonenumber"][0];`
 `else`
   `$telefon = "";`
 
 In Zeile 81 wird z.B. der Anzeigename erzeugt, der sich aus „Nachname, Vorname“ zusammensetzt:
+
 `$vorname = $e["givenname"][0];`
 `$nachname = $e["sn"][0];`
 `$name = $nachname.", ".$vorname;`
@@ -396,25 +400,23 @@ In Zeile 81 wird z.B. der Anzeigename erzeugt, der sich aus „Nachname, Vorname
 Weitere Informationen, Details und Beispiele können der Datei /var/www/html/cron.php entnommen werden
 Da die Verarbeitung einer sehr großen Stammdatenmenge performant stattfinden muss, speichert die Webanwendung die Basisinfos der Mitarbeiter lokal als Cache in einer Benutzertabelle. Durch den Cronjob werden diese Infos stündlich modifiziert/aktualisiert/gelöscht. Der Cache kann auch ausgeschaltet werden um Live-Abfrage gegenüber dem LDAP zu produzieren. Das ist aber nicht sinnvoll und wird in diesem Handbuch nicht näher erläutert. 
 
-Kann das Layout der generierten PDF-Dateien angepasst werden?
-
+### Kann das Layout der generierten PDF-Dateien angepasst werden?
 Beim Erzeugen des Verzeichnisses aller Verarbeitungstätigkeiten werden aus dem aktuellen Datenbestand die gewünschten PDF-Dokumente generiert. Darin sind alle Infos zusammengefasst. Diese PDF-Dateien sind mit einem neutralen Layout versehen. Zunächst wird ein Deckblatt erzeugt. Neben den Stammdaten eines Mandanten befinden sich auf diesem Deckblatt das hochgeladene Logo und die allgemeinen Kontakten. Danach wird für die Verarbeitungstätigkeiten ein Inhaltsverzeichnis generiert. Auch die einzelnen Inhalte der Verarbeitungstätigkeiten werden im generierten PDF-Dokument wertneutral angezeigt. Das Logo befindet sich ebenfalls in den Verarbeitungstätigkeiten.
 Soll das neutrale Standardlayout möglicherweise weitergehend individualisiert werden, sind Programmierkenntnisse in der Sprache PHP nötig. Die DSGVO-Webanwendung nutzt zum Generieren von PDF-Dateien die freie PDF-Library fpdf. Details zu dieser Softwarebibliothek sind unter http://www.fpdf.org zu finden. Auf dem Server ist das Script /includes/pruefbericht.fpdi.php  der geeignete Einstiegspunkt, sich näher in die Materie einzuarbeiten. Eine Dokumentation zum individuellen Verändern des PDF-Layouts der ist nicht Gegenstand dieses Handbuches.
 
-Was passiert, wenn ein Windows-Account versehentlich in 2 Admingruppen zugeordnet ist?
-
+### Was passiert, wenn ein Windows-Account versehentlich in 2 Admingruppen zugeordnet ist?
 Die Zugriffssteuerung bzw. die Benutzerverwaltung erfolgt komplett über das AD. Die Nutzer, denen ein Login für die DSGVO-Webanwendung ermöglicht werden soll, werden der jeweiligen Abteilung (sprich AD-Gruppe) zugeordnet. Nutzer können problemlos bei mehreren Gruppen (also Abteilungen) im AD Mitglied sein. 
 Ob ein Benutzer dabei auch zum Administrator erklärt werden soll, hängt von den organisatorischen Gegebenheiten ab. Soll ein Nutzer in der Webanwendung  zum Administrator erklärt werden, muss der Windows-Account lediglich in der „admin“-Gruppe im AD aufgenommen werden.
 Wird die DSGVO-Webanwendung mit mehreren Mandanten betrieben, muss für jeden Mandanten eine separate „admin“-AD-Gruppe eingerichtet werden. Es sollte organisatorisch darauf geachtet werden, dass ein Administrator dann aber nur einer „admin“-Gruppe zugeordnet wird. Die Aufgabe des Administrators besteht letzten Endes darin, u.a. die finalen PDF-Dokumente zu erstellen, in denen alle Verarbeitungstätigkeiten zusammengefasst werden. 
 Wird ein Benutzer im AD versehentlich in zwei „admin“-Gruppen zugeordnet, ist das ein organisatorisches Problem. Technisch sieht es so aus, dass alle Admin-Gruppen in alphabetischer Reihenfolge eingelesen werden und dabei die erste Admin-Gruppe, in denen der Nutzer Mitglied ist, dann benutzt wird. Benutzt wird heißt, dass er in der Webanwendung dort dann als Administrator verzeichnet ist. Ist der Nutzer hingegen im AD nun noch in weiteren Admin-Gruppen ebenfalls Mitglied, spielt das insofern keine Rolle mehr, weil alle restlichen Gruppen beim Einlesen gar nicht mehr berücksichtigt werden, nachdem der erste Treffer („Admin-Mitgliedschaft“) gefunden wurde. Deshalb sollte darauf geachtet werden, dass im AD der Nutzer nur einer einzigen Admin-Gruppe zugeordnet wird.
-FAZIT: 
+
+**FAZIT: **
+
 In der Admin-Gruppe für einen Mandanten kann es beliebig viele Administratoren geben. Allerdings kann ein einzelner Nutzer nur bei einem Mandanten Administrator sein. Soll ein Nutzer aus administrativer Sicht auf mehrere Mandanten Zugriff erhalten, muss das über die Gruppe „Superadmin“ gelöst werden (siehe Ausführungen unter „Erste Schritte bei der Installation“) .
 
-Was passiert, wenn ein Benutzer bei 2 Mandanten tätig ist?
-
+### Was passiert, wenn ein Benutzer bei 2 Mandanten tätig ist?
 Der Zustand kommt in der Praxis vermutlich selten vor, aber aus technischer Sicht der Webanwendung funktioniert das problemlos. Im AD muss das Windows-Konto dann lediglich nur den passenden AD-Gruppen zugeordnet werden. Die Tätigkeit innerhalb von 2 verschiedenen Mandanten funktioniert aber nur bei „normalen“ AD-Gruppen. Ein Nutzer kann hingegen nicht bei mehreren Mandaten in der Admin-Gruppe Mitglied sein (Ausführungen siehe oben).
 
-Was lautet der Mandantenname und wie finde ich den heraus?
-
+### Was lautet der Mandantenname und wie finde ich den heraus?
 Es gibt kein spezielles Feld und keinen speziellen Konfigurationseintrag, in dem die Bezeichnung des Mandanten (Mandantenname) hinterlegt ist. Der Name eines Mandanten ist eine kurze prägnante Bezeichnung und dieser geht aus dem AD-Gruppennamen hervorgeht (siehe Ausführungen „Installation Schritt 4 Wichtige Info zum AD-Gruppennamen“). Der Mandantenname ist ein Teil des AD-Gruppennamen. Um den Namen eines Mandanten herauszufinden, muss also lediglich im AD nachgesehen werden, welche Bezeichnung dort in der Vergangenheit beim Anlegen der DSGVO-Gruppen benutzt wurde.
 
